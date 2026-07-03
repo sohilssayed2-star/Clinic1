@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>نظام تسجيل العملاء</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        input, select, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #2ecc71; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background: #34495e; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>تسجيل عميل جديد</h2>
+    <input type="text" id="name" placeholder="اسم العميل">
+    <input type="text" id="phone" placeholder="رقم الهاتف">
+    <input type="datetime-local" id="date">
+    <select id="status">
+        <option value="نشط">نشط</option>
+        <option value="قيد الانتظار">قيد الانتظار</option>
+    </select>
+    <textarea id="notes" placeholder="ملاحظات"></textarea>
+    <button onclick="addClient()">حفظ العميل</button>
+
+    <hr>
+    <h3>قائمة العملاء</h3>
+    <!-- خانة البحث -->
+    <input type="text" id="searchInput" onkeyup="searchClients()" placeholder="🔍 ابحث عن عميل بالاسم أو الهاتف...">
+
+    <table id="clientTable">
+        <thead>
+            <tr><th>التاريخ</th><th>الاسم</th><th>الهاتف</th><th>الحالة</th></tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+</div>
+
+<script>
+    // تحميل البيانات
+    let clients = JSON.parse(localStorage.getItem('clientsData')) || [];
+    
+    function renderTable(data) {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        data.forEach(c => {
+            tbody.innerHTML += `<tr><td>${c.date}</td><td>${c.name}</td><td>${c.phone}</td><td>${c.status}</td></tr>`;
+        });
+    }
+
+    function addClient() {
+        const newClient = {
+            name: document.getElementById('name').value,
+            phone: document.getElementById('phone').value,
+            date: document.getElementById('date').value,
+            status: document.getElementById('status').value
+        };
+        clients.push(newClient);
+        localStorage.setItem('clientsData', JSON.stringify(clients));
+        renderTable(clients);
+        alert('تم حفظ العميل بنجاح!');
+    }
+
+    // وظيفة البحث المباشرة
+    function searchClients() {
+        const input = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = clients.filter(c => 
+            c.name.toLowerCase().includes(input) || 
+            c.phone.includes(input)
+        );
+        renderTable(filtered);
+    }
+
+    renderTable(clients);
+</script>
+
+</body>
+</html>
